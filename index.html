@@ -58,7 +58,7 @@
             <button class="side-btn primary" id="welcome-new" style="justify-content:center">＋ Buat ruang baru</button>
             <button class="side-btn" id="welcome-join" style="justify-content:center;border:1px solid #444">↗ Gabung ruang</button>
           </div>
-          <small class="welcome-note">Pesan tidak disimpan di perangkat. Ruang dihapus oleh pemilik saat chat diakhiri.</small>
+          <small class="welcome-note">Pesan tidak disimpan di perangkat. Pesan tiap pengirim dihapus saat sesi berakhir.</small>
         </section>
         <section class="messages" id="messages" hidden aria-live="polite"></section>
         <div class="no-messages" id="no-messages" hidden>Pesan di ruang ini akan muncul di sini.</div>
@@ -76,7 +76,7 @@
             <button class="send-btn" id="send-message" type="button" aria-label="Kirim pesan">↑</button>
           </div>
         </div>
-        <div class="composer-hint">Berbagi ruang berarti siapa pun yang memiliki tautan dapat bergabung.</div>
+        <div class="composer-hint">Pesanmu terhapus saat sesi berakhir. Tautan undangan memberi akses masuk.</div>
       </div>
     </main>
   </div>
@@ -497,7 +497,7 @@
       try {
         const messagesRef = ref(db,roomPath(currentRoom.id,"messages"));
         const existing = await get(messagesRef);
-        if (existing.size >= 100) { toast("Ruang mencapai batas 100 pesan. Akhiri ruang lalu buat yang baru."); return; }
+        if (Object.keys(existing.val() || {}).length >= 100) { toast("Ruang mencapai batas 100 pesan. Akhiri ruang lalu buat yang baru."); return; }
         const msgRef = push(messagesRef);
         const payload = {
           uid:user.uid,clientId,name:profile.name,avatar:profile.avatar,color:profile.color,
