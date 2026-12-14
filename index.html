@@ -1,78 +1,649 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Simple Live Chat</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#212121">
+  <meta name="description" content="Ruang obrolan sementara untuk teman, tim, dan keluarga.">
+  <title>Temu — ruang obrolan sementara</title>
   <style>
-    body { font-family: sans-serif; max-width: 500px; margin: 30px auto; padding: 0 15px; background: #f4f4f9; }
-    #chat-box { height: 350px; overflow-y: auto; border: 1px solid #ccc; background: #fff; padding: 10px; border-radius: 8px; margin-bottom: 10px; }
-    .msg { margin-bottom: 8px; padding: 8px 12px; border-radius: 6px; background: #e9ecef; word-wrap: break-word; }
-    .msg strong { color: #0056b3; }
-    .input-group { display: flex; gap: 8px; }
-    input { padding: 10px; border: 1px solid #ccc; border-radius: 6px; }
-    #nama { width: 30%; }
-    #pesan { width: 55%; }
-    button { width: 15%; background: #007bff; color: white; border: none; border-radius: 6px; cursor: pointer; }
-    button:hover { background: #0056b3; }
+    :root{color-scheme:dark;--bg:#212121;--panel:#171717;--panel-2:#2b2b2b;--panel-hover:#303030;--line:#383838;--text:#ececec;--muted:#a0a0a0;--green:#b4f15a;--green-ink:#17210c;--danger:#ff8e8e;--bubble:#2e2e2e;--shadow:0 20px 60px #0008}
+    *{box-sizing:border-box}html,body{height:100%;margin:0}body{font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--text)}button,input,textarea{font:inherit}button{color:inherit}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+    .app{height:100%;display:grid;grid-template-columns:268px minmax(0,1fr)}.sidebar{background:var(--panel);border-right:1px solid #ffffff0b;display:flex;flex-direction:column;min-height:0;padding:14px 12px}.brand{height:46px;display:flex;align-items:center;gap:10px;padding:0 7px 12px;font-weight:700;letter-spacing:.01em}.brand-mark{width:30px;height:30px;border-radius:10px;background:var(--green);color:var(--green-ink);display:grid;place-items:center;font-size:18px;font-weight:900}.brand small{display:block;color:var(--muted);font-size:11px;font-weight:450;letter-spacing:.04em}.side-actions{display:grid;gap:6px;padding:10px 0 17px}.side-btn{border:0;background:transparent;border-radius:10px;text-align:left;padding:10px 11px;cursor:pointer;display:flex;align-items:center;gap:10px;color:#e6e6e6;transition:background .15s}.side-btn:hover,.room-item:hover{background:var(--panel-hover)}.side-btn.primary{background:var(--green);color:var(--green-ink);font-weight:650}.side-btn.primary:hover{background:#c6ff78}.side-btn .sym{font-size:19px;width:19px;text-align:center;line-height:1}.section-label{color:#858585;text-transform:uppercase;font-size:10px;font-weight:700;letter-spacing:.12em;padding:0 10px 7px}.room-list{overflow:auto;min-height:40px;flex:1}.room-item{width:100%;border:0;background:transparent;border-radius:9px;padding:9px 10px;display:flex;gap:9px;align-items:center;text-align:left;color:#c7c7c7;cursor:pointer;font-size:13px}.room-item.active{background:#303030;color:#fff}.room-item .room-dot{font-size:13px;color:var(--green)}.room-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}.empty-rooms{padding:7px 10px;color:#7e7e7e;font-size:12px}.profile-button{border:0;border-top:1px solid var(--line);background:transparent;text-align:left;display:flex;align-items:center;gap:10px;padding:13px 7px 3px;cursor:pointer;margin-top:12px}.profile-button:hover .profile-meta strong{color:var(--green)}.avatar{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#111;font-weight:750;flex:none;overflow:hidden}.profile-meta{min-width:0;flex:1}.profile-meta strong,.profile-meta small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.profile-meta strong{font-size:13px}.profile-meta small{font-size:11px;color:var(--muted)}.more{color:#999}
+    .main{min-width:0;min-height:0;display:flex;flex-direction:column;position:relative}.topbar{height:62px;flex:none;border-bottom:1px solid #ffffff10;display:flex;align-items:center;justify-content:space-between;padding:0 22px;gap:12px}.top-left,.top-right{display:flex;align-items:center;gap:10px;min-width:0}.room-heading{font-weight:650;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.status-dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px #b4f15a20}.subtle{color:var(--muted);font-size:12px}.top-btn{border:1px solid var(--line);background:#262626;border-radius:9px;padding:7px 11px;cursor:pointer;font-size:12px;white-space:nowrap}.top-btn:hover{background:#333}.top-btn.close{color:var(--danger)}.icon-btn{width:36px;height:36px;display:grid;place-items:center;border-radius:9px;border:0;background:transparent;color:#aaa;cursor:pointer}.icon-btn:hover{background:var(--panel-hover);color:#fff}.mobile-menu{display:none}
+    .content{min-height:0;flex:1;display:flex;flex-direction:column}.welcome{margin:auto;width:min(100% - 36px,640px);text-align:center;padding:40px 0}.welcome-icon{width:60px;height:60px;margin:0 auto 18px;border-radius:21px;background:#b4f15a1b;color:var(--green);display:grid;place-items:center;font-size:30px}.welcome h1{font-size:clamp(26px,4vw,36px);line-height:1.2;letter-spacing:-.04em;margin:0 0 11px}.welcome p{color:var(--muted);margin:0 auto 25px;max-width:470px}.welcome-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:10px}.welcome-actions button{min-width:145px}.welcome-note{display:block;margin:22px auto 0;color:#818181;font-size:12px;max-width:470px}
+    .messages{flex:1;overflow:auto;padding:26px max(20px,calc((100% - 780px)/2)) 30px;scroll-behavior:smooth}.message{display:flex;align-items:flex-start;gap:12px;margin:0 0 23px;animation:arrive .2s ease-out}@keyframes arrive{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}.message .avatar{width:31px;height:31px;font-size:13px;margin-top:1px}.message-body{min-width:0;max-width:calc(100% - 45px);flex:1}.message-head{display:flex;align-items:baseline;gap:8px;margin-bottom:5px}.message-name{font-weight:650;font-size:13px}.message-time{color:#898989;font-size:11px}.message-text{white-space:pre-wrap;overflow-wrap:anywhere;color:#e5e5e5}.message-image{display:block;max-width:min(420px,100%);max-height:380px;object-fit:contain;border:1px solid #ffffff18;border-radius:12px;background:#191919;margin-top:7px}.message-image.open{cursor:zoom-in}.message-system{text-align:center;color:#878787;font-size:12px;margin:14px 0 24px}.no-messages{height:100%;display:grid;place-items:center;color:#7f7f7f;text-align:center;font-size:13px;padding:20px}
+    .composer-wrap{flex:none;padding:0 18px 17px}.composer{width:min(100%,780px);margin:0 auto;background:#2b2b2b;border:1px solid #444;border-radius:18px;padding:10px 11px 9px;box-shadow:0 5px 24px #0002}.composer:focus-within{border-color:#656565}.composer textarea{display:block;width:100%;resize:none;max-height:150px;min-height:34px;background:transparent;border:0;outline:0;color:#f3f3f3;padding:7px 8px;line-height:1.45}.composer textarea::placeholder{color:#909090}.composer-tools{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:1px 2px 0}.tool-group{display:flex;align-items:center;gap:6px}.tool-btn{width:34px;height:34px;border:0;border-radius:50%;background:transparent;color:#aaa;cursor:pointer;font-size:20px;display:grid;place-items:center}.tool-btn:hover{background:#3c3c3c;color:#fff}.send-btn{width:35px;height:35px;border:0;border-radius:50%;background:var(--green);color:var(--green-ink);font-size:18px;font-weight:800;cursor:pointer;display:grid;place-items:center}.send-btn:disabled{opacity:.4;cursor:not-allowed}.send-btn:hover:not(:disabled){background:#c8ff7d}.attachment{width:min(100%,780px);margin:0 auto 8px;border:1px solid var(--line);background:#282828;padding:7px 10px;border-radius:10px;color:#bbb;font-size:12px;display:flex;align-items:center;gap:9px}.attachment button{margin-left:auto;background:none;border:0;color:#bbb;cursor:pointer}.composer-hint{text-align:center;color:#777;font-size:10px;padding-top:7px}
+    .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,15px);opacity:0;pointer-events:none;background:#f1f1f1;color:#171717;border-radius:9px;padding:9px 14px;font-size:13px;box-shadow:var(--shadow);transition:.2s;z-index:10}.toast.show{opacity:1;transform:translate(-50%,0)}.error-bar{display:none;background:#532929;border:1px solid #854747;color:#ffd7d7;margin:12px auto 0;padding:10px 13px;border-radius:10px;max-width:780px;font-size:12px}
+    dialog{width:min(440px,calc(100% - 28px));border:1px solid #454545;border-radius:18px;background:#242424;color:var(--text);padding:0;box-shadow:var(--shadow)}dialog::backdrop{background:#0009;backdrop-filter:blur(3px)}.dialog-inner{padding:22px}.dialog-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:18px}.dialog-head h2{margin:0;font-size:19px;letter-spacing:-.02em}.dialog-head p{margin:5px 0 0;color:var(--muted);font-size:12px}.close-dialog{border:0;background:transparent;color:#999;font-size:21px;cursor:pointer;line-height:1}.field{display:grid;gap:6px;margin:14px 0}.field label{font-size:12px;color:#c2c2c2}.field input{width:100%;border:1px solid #494949;background:#181818;border-radius:9px;padding:11px 12px;color:#f5f5f5}.field input::placeholder{color:#717171}.avatar-picks{display:flex;gap:7px;flex-wrap:wrap}.avatar-pick{border:1px solid #484848;background:#303030;border-radius:10px;width:39px;height:39px;cursor:pointer;font-size:18px}.avatar-pick.selected{border-color:var(--green);box-shadow:0 0 0 1px var(--green)}.dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}.dialog-actions button{border-radius:9px;padding:9px 13px;border:1px solid var(--line);background:#2c2c2c;cursor:pointer}.dialog-actions .confirm{background:var(--green);border-color:var(--green);color:var(--green-ink);font-weight:700}.dialog-actions .confirm:hover{background:#c8ff7d}.dialog-foot{font-size:11px;color:#828282;margin:12px 0 0}.profile-error{font-size:12px;color:#ffaaaa;min-height:16px}.join-tabs{display:flex;gap:6px;margin:0 0 14px}.join-tabs button{flex:1;padding:8px;border:1px solid #404040;border-radius:9px;background:#1a1a1a;color:#aaa;cursor:pointer}.join-tabs button.active{background:#343434;color:white;border-color:#5b5b5b}
+    .notice{font-size:11px;color:#8c8c8c;line-height:1.55}.members-pill{border-radius:20px;background:#303030;color:#bcbcbc;padding:5px 9px;font-size:11px;white-space:nowrap}.spinner{width:18px;height:18px;border:2px solid #666;border-top-color:var(--green);border-radius:50%;animation:spin .7s linear infinite;margin:0 auto 10px}@keyframes spin{to{transform:rotate(360deg)}}.connection{display:flex;align-items:center;gap:7px}
+    @media(max-width:760px){.app{grid-template-columns:1fr}.sidebar{position:fixed;z-index:4;inset:0 auto 0 0;width:min(285px,84vw);transform:translateX(-101%);transition:transform .2s;box-shadow:var(--shadow)}.sidebar.open{transform:translateX(0)}.mobile-menu{display:grid}.topbar{height:56px;padding:0 12px}.top-right{gap:4px}.messages{padding:20px 16px}.composer-wrap{padding:0 10px 10px}.subtle.desktop{display:none}.top-btn{padding:7px 9px}.room-heading{max-width:37vw}.welcome{padding:25px 0}.message{gap:9px}.message .avatar{width:29px;height:29px}.composer{border-radius:16px}.members-pill{font-size:10px}.top-btn.close{font-size:11px}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
   </style>
 </head>
 <body>
-  <h3>Chat Komputer A & B</h3>
-  <div id="chat-box"></div>
-  <div class="input-group">
-    <input type="text" id="nama" placeholder="Nama" value="Komputer A">
-    <input type="text" id="pesan" placeholder="Ketik pesan..." onkeypress="if(event.key==='Enter') kirimPesan()">
-    <button onclick="kirimPesan()">Kirim</button>
+  <div class="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand"><div class="brand-mark">↗</div><div>temu<small>RUANG OBROLAN SEMENTARA</small></div></div>
+      <div class="side-actions">
+        <button class="side-btn primary" id="new-room"><span class="sym">＋</span> Ruang baru</button>
+        <button class="side-btn" id="join-room"><span class="sym">↗</span> Gabung dengan kode</button>
+      </div>
+      <div class="section-label">Ruang di tab ini</div>
+      <div class="room-list" id="room-list"><div class="empty-rooms">Belum ada ruang dibuka.</div></div>
+      <button class="profile-button" id="edit-profile" type="button">
+        <span class="avatar" id="side-avatar">?</span><span class="profile-meta"><strong id="side-name">Profil</strong><small>Atur nama & avatar</small></span><span class="more">•••</span>
+      </button>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <div class="top-left">
+          <button class="icon-btn mobile-menu" id="menu-toggle" aria-label="Buka menu">☰</button>
+          <span class="connection"><i class="status-dot" id="connection-dot"></i><span class="room-heading" id="room-heading">Obrolan sementara</span></span>
+          <span class="subtle desktop" id="connection-label">online</span>
+        </div>
+        <div class="top-right">
+          <span class="members-pill" id="members-pill" hidden>0 orang</span>
+          <button class="top-btn" id="share-room" hidden>↗ Bagikan</button>
+          <button class="top-btn close" id="leave-room" hidden>Keluar</button>
+        </div>
+      </header>
+      <div class="error-bar" id="error-bar"></div>
+      <section class="content" id="content">
+        <section class="welcome" id="welcome">
+          <div class="welcome-icon">↗</div>
+          <h1>Mulai ngobrol bareng.</h1>
+          <p>Buat ruang, undang teman dengan tautan, lalu bercakap langsung dari perangkat masing-masing.</p>
+          <div class="welcome-actions">
+            <button class="side-btn primary" id="welcome-new" style="justify-content:center">＋ Buat ruang baru</button>
+            <button class="side-btn" id="welcome-join" style="justify-content:center;border:1px solid #444">↗ Gabung ruang</button>
+          </div>
+          <small class="welcome-note">Pesan tidak disimpan di perangkat. Ruang dihapus oleh pemilik saat chat diakhiri.</small>
+        </section>
+        <section class="messages" id="messages" hidden aria-live="polite"></section>
+        <div class="no-messages" id="no-messages" hidden>Pesan di ruang ini akan muncul di sini.</div>
+      </section>
+      <div class="composer-wrap" id="composer-wrap" hidden>
+        <div class="attachment" id="attachment" hidden><span>▧</span><span id="attachment-name"></span><button type="button" id="remove-attachment" aria-label="Hapus lampiran">×</button></div>
+        <div class="composer">
+          <textarea id="message-input" rows="1" maxlength="1200" placeholder="Kirim pesan ke ruang..." aria-label="Pesan"></textarea>
+          <div class="composer-tools">
+            <div class="tool-group">
+              <button class="tool-btn" id="attach-image" type="button" aria-label="Kirim gambar" title="Kirim gambar">＋</button>
+              <input type="file" id="image-input" accept="image/jpeg,image/png,image/webp" hidden>
+              <span class="subtle" style="font-size:11px">Gambar maks. 5 MB sebelum kompresi</span>
+            </div>
+            <button class="send-btn" id="send-message" type="button" aria-label="Kirim pesan">↑</button>
+          </div>
+        </div>
+        <div class="composer-hint">Berbagi ruang berarti siapa pun yang memiliki tautan dapat bergabung.</div>
+      </div>
+    </main>
   </div>
+  <div class="toast" id="toast" role="status"></div>
+
+  <dialog id="profile-dialog">
+    <form class="dialog-inner" id="profile-form">
+      <div class="dialog-head"><div><h2 id="profile-title">Siapa namamu?</h2><p>Atur nama dan avatar yang terlihat oleh peserta ruang.</p></div><button class="close-dialog" id="profile-close" type="button" aria-label="Tutup">×</button></div>
+      <div class="field"><label for="profile-name">Nama tampilan</label><input id="profile-name" maxlength="32" minlength="1" autocomplete="nickname" placeholder="Contoh: Naya" required></div>
+      <div class="field"><label>Pilih avatar</label><div class="avatar-picks" id="avatar-picks"></div></div>
+      <div class="profile-error" id="profile-error"></div>
+      <div class="dialog-actions"><button type="button" id="profile-cancel">Batal</button><button class="confirm" type="submit">Simpan profil</button></div>
+      <p class="dialog-foot">Profil disimpan di browser ini. Akun chat dibuat anonim dan tidak memakai kata sandi.</p>
+    </form>
+  </dialog>
+
+  <dialog id="room-dialog">
+    <form class="dialog-inner" id="room-form">
+      <div class="dialog-head"><div><h2 id="room-dialog-title">Ruang baru</h2><p id="room-dialog-copy">Buat ruang pribadi dengan tautan undangan.</p></div><button class="close-dialog" id="room-close" type="button" aria-label="Tutup">×</button></div>
+      <div class="join-tabs"><button type="button" id="tab-create" class="active">Buat ruang</button><button type="button" id="tab-join">Gabung ruang</button></div>
+      <div class="field" id="room-name-field"><label for="room-name-input">Nama ruang</label><input id="room-name-input" maxlength="48" placeholder="Contoh: Rencana akhir pekan"></div>
+      <div class="field" id="room-code-field" hidden><label for="room-code-input">Kode atau tautan undangan</label><input id="room-code-input" placeholder="Tempel tautan atau ID ruang" autocomplete="off"></div>
+      <div class="profile-error" id="room-error"></div>
+      <div class="dialog-actions"><button type="button" id="room-cancel">Batal</button><button class="confirm" id="room-submit" type="submit">Buat ruang</button></div>
+      <p class="dialog-foot">Jangan bagikan tautan ruang ke publik. Siapa pun yang memiliki tautan dapat masuk.</p>
+    </form>
+  </dialog>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getDatabase, ref, push, onChildAdded } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+    import { getDatabase, ref, push, set, update, remove, get, onValue, onChildAdded, onChildRemoved, onDisconnect, query, orderByChild, limitToLast, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 
     const firebaseConfig = {
-      apiKey: "AIzaSyBmaemHdKbN7c1p83KurJMLkf_QXrQXKw0",
+      apiKey: "AIzaSyBmaemHdKbN7c1p83KurJMLkf_QxRqxQKw0",
       authDomain: "chat-simple-895db.firebaseapp.com",
       databaseURL: "https://chat-simple-895db-default-rtdb.asia-southeast1.firebasedatabase.app",
       projectId: "chat-simple-895db",
       storageBucket: "chat-simple-895db.firebasestorage.app",
       messagingSenderId: "939241039195",
-      appId: "1:939241039195:web:37d35817f625dd916de67e",
-      measurementId: "G-V9RD8V8E68"
+      appId: "1:939241039195:web:37d35817f625dd916de67e"
     };
-
     const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
     const db = getDatabase(app);
-    const chatRef = ref(db, "pesan_chat");
 
-    window.kirimPesan = function() {
-      const nama = document.getElementById("nama").value.trim() || "Anonim";
-      const inputPesan = document.getElementById("pesan");
-      const teks = inputPesan.value.trim();
+    const $ = (id) => document.getElementById(id);
+    const safeRead = (key, fallback) => { try { return JSON.parse(sessionStorage.getItem(key) || JSON.stringify(fallback)); } catch { return fallback; } };
+    const profileStoreKey = "temu.profile.v1";
+    const roomStoreKey = "temu.rooms.v1";
+    const savedProfile = (() => { try { return JSON.parse(localStorage.getItem(profileStoreKey) || "null"); } catch { return null; } })();
+    const palette = ["#b4f15a","#85d6ff","#ffc876","#e3a6ff","#ff9f9f","#8be0c1"];
+    const avatars = ["◉","✦","☀","☁","❋","♫","♢","☻"];
+    let profile = savedProfile && savedProfile.name ? savedProfile : null;
+    let user = null;
+    let currentRoom = null;
+    let roomCache = safeRead(roomStoreKey, []);
+    let activeUnsubs = [];
+    let imageAttachment = null;
+    let dialogMode = "create";
+    let toastTimer = 0;
 
-      if (teks !== "") {
-        push(chatRef, { nama: nama, teks: teks });
-        inputPesan.value = "";
+    function toast(message) {
+      $("toast").textContent = message;
+      $("toast").classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => $("toast").classList.remove("show"), 2600);
+    }
+    function setError(message) {
+      const bar = $("error-bar");
+      bar.textContent = message || "";
+      bar.style.display = message ? "block" : "none";
+    }
+    function initials(name) {
+      return (String(name || "?").trim().split(/\s+/).slice(0,2).map(x => x[0] || "").join("") || "?").toUpperCase();
+    }
+    function paintAvatar(el, who) {
+      el.textContent = who && who.avatar ? who.avatar : initials(who && who.name);
+      el.style.background = who && who.color ? who.color : palette[0];
+      el.style.color = "#17210c";
+    }
+    function updateProfileUi() {
+      if (!profile) return;
+      $("side-name").textContent = profile.name;
+      paintAvatar($("side-avatar"), profile);
+    }
+    function saveRooms() {
+      sessionStorage.setItem(roomStoreKey, JSON.stringify(roomCache));
+      renderRoomList();
+    }
+    function rememberRoom(id, title) {
+      const existing = roomCache.findIndex(item => item.id === id);
+      const item = { id, title: title || "Ruang obrolan" };
+      if (existing >= 0) roomCache[existing] = item;
+      else roomCache.unshift(item);
+      saveRooms();
+    }
+    function forgetRoom(id) {
+      roomCache = roomCache.filter(item => item.id !== id);
+      saveRooms();
+    }
+    function renderRoomList() {
+      const list = $("room-list");
+      list.replaceChildren();
+      if (!roomCache.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty-rooms";
+        empty.textContent = "Belum ada ruang dibuka.";
+        list.append(empty);
+        return;
       }
-    };
+      for (const room of roomCache) {
+        const btn = document.createElement("button");
+        btn.className = "room-item" + (currentRoom && currentRoom.id === room.id ? " active" : "");
+        btn.type = "button";
+        const dot = document.createElement("span");
+        dot.className = "room-dot";
+        dot.textContent = "◦";
+        const title = document.createElement("span");
+        title.className = "room-title";
+        title.textContent = room.title || "Ruang obrolan";
+        btn.append(dot,title);
+        btn.addEventListener("click", () => joinRoom(room.id));
+        list.append(btn);
+      }
+    }
+    function clearSubscriptions() {
+      activeUnsubs.forEach(unsub => { try { unsub(); } catch {} });
+      activeUnsubs = [];
+    }
+    function setRoomChrome(show, title) {
+      $("welcome").hidden = show;
+      $("messages").hidden = !show;
+      $("no-messages").hidden = true;
+      $("composer-wrap").hidden = !show;
+      $("share-room").hidden = !show;
+      $("leave-room").hidden = !show;
+      $("members-pill").hidden = !show;
+      $("room-heading").textContent = show ? (title || "Ruang obrolan") : "Obrolan sementara";
+      renderRoomList();
+    }
+    function formatTime(value) {
+      if (!value) return "";
+      return new Intl.DateTimeFormat("id-ID", {hour:"2-digit", minute:"2-digit"}).format(new Date(value));
+    }
+    function renderMessage(id, item) {
+      if (!item || $("message-" + id)) return;
+      const list = $("messages");
+      const row = document.createElement("article");
+      row.className = "message";
+      row.id = "message-" + id;
+      const avatar = document.createElement("span");
+      avatar.className = "avatar";
+      paintAvatar(avatar, {name:item.name,avatar:item.avatar,color:item.color});
+      const body = document.createElement("div");
+      body.className = "message-body";
+      const head = document.createElement("div");
+      head.className = "message-head";
+      const name = document.createElement("span");
+      name.className = "message-name";
+      name.textContent = item.name || "Peserta";
+      const time = document.createElement("time");
+      time.className = "message-time";
+      time.textContent = formatTime(item.createdAt);
+      if (item.createdAt) time.dateTime = new Date(item.createdAt).toISOString();
+      head.append(name,time);
+      body.append(head);
+      if (item.kind === "image" && item.imageData) {
+        const img = document.createElement("img");
+        img.className = "message-image open";
+        img.loading = "lazy";
+        img.alt = "Gambar dari " + (item.name || "peserta");
+        img.src = "data:" + (item.imageMime || "image/webp") + ";base64," + item.imageData;
+        img.addEventListener("click", () => window.open(img.src, "_blank", "noopener"));
+        body.append(img);
+      } else {
+        const text = document.createElement("div");
+        text.className = "message-text";
+        text.textContent = item.text || "";
+        body.append(text);
+      }
+      row.append(avatar,body);
+      list.append(row);
+      $("no-messages").hidden = true;
+      list.scrollTop = list.scrollHeight;
+    }
+    function roomPath(id, child) {
+      return "rooms/" + id + (child ? "/" + child : "");
+    }
+    function memberPayload(joinedAt) {
+      return { name:profile.name, avatar:profile.avatar, color:profile.color, joinedAt: joinedAt || serverTimestamp() };
+    }
+    function profilePayload() {
+      return { name:profile.name, avatar:profile.avatar, color:profile.color };
+    }
+    function activatePresence(id) {
+      const presenceRef = ref(db, roomPath(id,"presence/" + user.uid));
+      const connectedRef = ref(db,".info/connected");
+      const stop = onValue(connectedRef, async snap => {
+        if (snap.val() !== true) return;
+        try {
+          await onDisconnect(presenceRef).remove();
+          await set(presenceRef,{...profilePayload(), connected:true, lastSeen:serverTimestamp()});
+        } catch (error) {
+          console.warn("presence", error);
+        }
+      });
+      activeUnsubs.push(stop);
+    }
+    async function joinRoom(id) {
+      id = String(id || "").trim();
+      if (!user || !profile) return;
+      if (!/^[A-Za-z0-9_-]{18,40}$/.test(id)) {
+        toast("Kode ruang tidak valid.");
+        return;
+      }
+      clearSubscriptions();
+      setError("");
+      $("room-heading").textContent = "Menghubungkan…";
+      try {
+        await set(ref(db,roomPath(id,"members/" + user.uid)), memberPayload());
+        currentRoom = { id };
+        rememberRoom(id,"Ruang obrolan");
+        setRoomChrome(true,"Ruang obrolan");
+        $("messages").replaceChildren();
+        $("no-messages").hidden = false;
+        const metaRef = ref(db,roomPath(id,"meta"));
+        const membersRef = ref(db,roomPath(id,"members"));
+        const presenceRef = ref(db,roomPath(id,"presence"));
+        const messagesRef = ref(db,roomPath(id,"messages"));
+        let roomDeleted = false;
+        activeUnsubs.push(onValue(metaRef, async snap => {
+          if (!snap.exists()) {
+            if (!roomDeleted) {
+              roomDeleted = true;
+              forgetRoom(id);
+              if (currentRoom && currentRoom.id === id) {
+                clearSubscriptions();
+                currentRoom = null;
+                setRoomChrome(false);
+                toast("Ruang sudah diakhiri.");
+              }
+            }
+            return;
+          }
+          const meta = snap.val();
+          if (meta.activityAt && Date.now() - meta.activityAt > 12*60*60*1000) {
+            try {
+              await remove(ref(db,roomPath(id)));
+              toast("Ruang kedaluwarsa dan pesannya dihapus.");
+            } catch {}
+            return;
+          }
+          $("room-heading").textContent = meta.title || "Ruang obrolan";
+          rememberRoom(id,meta.title || "Ruang obrolan");
+          currentRoom.ownerUid = meta.ownerUid;
+          currentRoom.title = meta.title;
+          $("leave-room").textContent = meta.ownerUid === user.uid ? "Akhiri ruang" : "Keluar";
+          $("leave-room").classList.toggle("close",meta.ownerUid === user.uid);
+        },error => setError("Tidak dapat membaca ruang. Pastikan rules Realtime Database sudah diterapkan.")));
+        activeUnsubs.push(onValue(membersRef, snap => {
+          const count = snap.exists() ? Object.keys(snap.val()).length : 0;
+          $("members-pill").textContent = count + (count === 1 ? " orang" : " orang");
+        }));
+        activeUnsubs.push(onValue(presenceRef, snap => {
+          const count = snap.exists() ? Object.keys(snap.val()).length : 0;
+          $("connection-label").textContent = count + " online";
+        }));
+        const recent = query(messagesRef,orderByChild("createdAt"),limitToLast(120));
+        activeUnsubs.push(onChildAdded(recent,snap => renderMessage(snap.key,snap.val()),error => setError("Pesan tidak dapat dimuat. Periksa rules Firebase.")));
+        activeUnsubs.push(onChildRemoved(messagesRef,snap => {
+          const row = $("message-" + snap.key);
+          if (row) row.remove();
+          if (!$("messages").children.length) $("no-messages").hidden = false;
+        }));
+        activatePresence(id);
+        $("menu-toggle").closest(".sidebar")?.classList.remove("open");
+        const url = new URL(window.location.href);
+        if (url.searchParams.has("room")) {
+          url.searchParams.delete("room");
+          history.replaceState({}, "", url);
+        }
+      } catch (error) {
+        currentRoom = null;
+        setRoomChrome(false);
+        const message = error && error.code === "PERMISSION_DENIED"
+          ? "Akses ditolak. Terapkan database.rules.json di Firebase Realtime Database."
+          : "Tidak bisa masuk. Pastikan kode benar dan layanan Firebase siap.";
+        setError(message);
+        console.error(error);
+      }
+    }
+    function randomRoomId() {
+      const bytes = crypto.getRandomValues(new Uint8Array(24));
+      let raw = "";
+      bytes.forEach(value => raw += String.fromCharCode(value));
+      return btoa(raw).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+    }
+    async function createRoom(title) {
+      title = String(title || "").trim().slice(0,48);
+      if (!title) title = "Ruang obrolan";
+      const id = randomRoomId();
+      const room = {
+        meta:{ownerUid:user.uid,title,createdAt:serverTimestamp(),activityAt:serverTimestamp()},
+        members:{[user.uid]:memberPayload()},
+        presence:{},
+        messages:{}
+      };
+      try {
+        await set(ref(db,roomPath(id)),room);
+        rememberRoom(id,title);
+        await joinRoom(id);
+        toast("Ruang dibuat. Bagikan tautannya ke teman.");
+      } catch (error) {
+        console.error(error);
+        setError("Ruang gagal dibuat. Pastikan database.rules.json sudah diterapkan di Firebase.");
+      }
+    }
+    function codeFromInput(value) {
+      const text = String(value || "").trim();
+      try {
+        const url = new URL(text);
+        return url.searchParams.get("room") || "";
+      } catch {}
+      return text;
+    }
+    async function leaveRoom() {
+      if (!currentRoom) return;
+      const id = currentRoom.id;
+      const presenceSnap = await get(ref(db,roomPath(id,"presence"))).catch(()=>null);
+      const online = presenceSnap && presenceSnap.exists() ? Object.keys(presenceSnap.val()).length : 1;
+      if (currentRoom.ownerUid === user.uid) {
+        if (!window.confirm("Akhiri ruang untuk semua orang? Semua pesan dan gambar di ruang ini akan dihapus.")) return;
+        try { await remove(ref(db,roomPath(id))); }
+        catch { toast("Ruang gagal dihapus. Coba lagi saat online."); return; }
+        forgetRoom(id);
+        clearSubscriptions();
+        currentRoom = null;
+        setRoomChrome(false);
+        $("messages").replaceChildren();
+        toast("Ruang dan pesannya sudah dihapus.");
+        return;
+      }
+      try {
+        if (online <= 1) {
+          await remove(ref(db,roomPath(id)));
+          toast("Peserta terakhir keluar; ruang dan pesannya dihapus.");
+        } else {
+          await remove(ref(db,roomPath(id,"presence/" + user.uid)));
+          await remove(ref(db,roomPath(id,"members/" + user.uid)));
+          toast("Kamu sudah keluar dari ruang.");
+        }
+        forgetRoom(id);
+        clearSubscriptions();
+        currentRoom = null;
+        setRoomChrome(false);
+        $("messages").replaceChildren();
+      } catch (error) {
+        console.error(error);
+        toast("Gagal keluar. Periksa koneksi lalu coba lagi.");
+      }
+    }
+    async function compressImage(file) {
+      if (!file || !["image/jpeg","image/png","image/webp"].includes(file.type)) throw new Error("Pilih gambar JPEG, PNG, atau WebP.");
+      if (file.size > 5*1024*1024) throw new Error("Gambar harus berukuran di bawah 5 MB.");
+      const bitmap = await createImageBitmap(file);
+      let scale = Math.min(1,1400/Math.max(bitmap.width,bitmap.height));
+      let quality = .82;
+      let blob = null;
+      for (let i=0;i<8;i++) {
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1,Math.round(bitmap.width*scale));
+        canvas.height = Math.max(1,Math.round(bitmap.height*scale));
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
+        blob = await new Promise(resolve => canvas.toBlob(resolve,"image/webp",quality));
+        if (!blob || blob.size <= 280*1024) break;
+        if (quality > .52) quality -= .1;
+        else scale *= .82;
+      }
+      bitmap.close();
+      if (!blob || blob.size > 280*1024) throw new Error("Gambar terlalu besar setelah kompresi.");
+      const bytes = new Uint8Array(await blob.arrayBuffer());
+      let binary = "";
+      for (let i=0;i<bytes.length;i+=0x8000) binary += String.fromCharCode(...bytes.subarray(i,i+0x8000));
+      return {imageData:btoa(binary), imageMime:blob.type || "image/webp"};
+    }
+    async function sendMessage() {
+      const text = $("message-input").value.trim();
+      if (!currentRoom || (!text && !imageAttachment)) return;
+      const sendBtn = $("send-message");
+      sendBtn.disabled = true;
+      try {
+        const msgRef = push(ref(db,roomPath(currentRoom.id,"messages")));
+        const payload = {
+          uid:user.uid,name:profile.name,avatar:profile.avatar,color:profile.color,
+          kind:imageAttachment ? "image" : "text",createdAt:serverTimestamp()
+        };
+        if (imageAttachment) Object.assign(payload,imageAttachment);
+        else payload.text = text.slice(0,1200);
+        await set(msgRef,payload);
+        await update(ref(db,roomPath(currentRoom.id,"meta")),{activityAt:serverTimestamp()});
+        $("message-input").value = "";
+        $("message-input").style.height = "auto";
+        clearAttachment();
+      } catch (error) {
+        console.error(error);
+        toast("Pesan gagal dikirim. Pastikan rules sudah aktif.");
+      } finally { sendBtn.disabled = false; $("message-input").focus(); }
+    }
+    function clearAttachment() {
+      imageAttachment = null;
+      $("image-input").value = "";
+      $("attachment").hidden = true;
+      $("attachment-name").textContent = "";
+    }
+    function openProfile() {
+      if (profile) $("profile-name").value = profile.name;
+      $("profile-title").textContent = profile ? "Ubah profil" : "Siapa namamu?";
+      $("profile-error").textContent = "";
+      const holder = $("avatar-picks");
+      holder.replaceChildren();
+      const currentAvatar = profile && profile.avatar ? profile.avatar : avatars[0];
+      avatars.forEach((avatar,index) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "avatar-pick" + (avatar === currentAvatar ? " selected" : "");
+        btn.textContent = avatar;
+        btn.style.backgroundColor = palette[index % palette.length];
+        btn.dataset.avatar = avatar;
+        btn.dataset.color = palette[index % palette.length];
+        btn.addEventListener("click",() => {
+          holder.querySelectorAll(".avatar-pick").forEach(x => x.classList.remove("selected"));
+          btn.classList.add("selected");
+        });
+        holder.append(btn);
+      });
+      $("profile-dialog").showModal();
+      $("profile-name").focus();
+    }
+    function openRoomDialog(mode) {
+      dialogMode = mode;
+      $("room-error").textContent = "";
+      $("room-name-input").value = "";
+      $("room-code-input").value = "";
+      setDialogMode(mode);
+      $("room-dialog").showModal();
+    }
+    function setDialogMode(mode) {
+      dialogMode = mode;
+      const create = mode === "create";
+      $("tab-create").classList.toggle("active",create);
+      $("tab-join").classList.toggle("active",!create);
+      $("room-name-field").hidden = !create;
+      $("room-code-field").hidden = create;
+      $("room-dialog-title").textContent = create ? "Buat ruang baru" : "Gabung ke ruang";
+      $("room-dialog-copy").textContent = create ? "Buat ruang dan undang teman dengan tautan." : "Tempel kode atau tautan undangan dari teman.";
+      $("room-submit").textContent = create ? "Buat ruang" : "Gabung ruang";
+    }
+    async function startup() {
+      $("connection-label").textContent = "menghubungkan…";
+      try {
+        const credential = await signInAnonymously(auth);
+        user = credential.user;
+        $("connection-label").textContent = "online";
+        renderRoomList();
+        if (!profile) openProfile();
+        else {
+          updateProfileUi();
+          const invite = new URL(location.href).searchParams.get("room");
+          if (invite) await joinRoom(invite);
+        }
+      } catch (error) {
+        console.error(error);
+        $("connection-label").textContent = "belum tersambung";
+        setError(error && error.code === "auth/operation-not-allowed"
+          ? "Login anonim belum aktif. Aktifkan Authentication → Sign-in method → Anonymous pada Firebase project ini."
+          : "Firebase belum tersambung. Periksa konfigurasi dan koneksi internet.");
+        openProfile();
+      }
+    }
 
-    onChildAdded(chatRef, (snapshot) => {
-      const data = snapshot.val();
-      const chatBox = document.getElementById("chat-box");
-      const div = document.createElement("div");
-      div.className = "msg";
-
-      const strong = document.createElement("strong");
-      strong.textContent = data.nama + ": ";
-
-      const span = document.createElement("span");
-      span.textContent = data.teks;
-
-      div.appendChild(strong);
-      div.appendChild(span);
-      chatBox.appendChild(div);
-      chatBox.scrollTop = chatBox.scrollHeight;
+    $("new-room").addEventListener("click",() => openRoomDialog("create"));
+    $("welcome-new").addEventListener("click",() => openRoomDialog("create"));
+    $("join-room").addEventListener("click",() => openRoomDialog("join"));
+    $("welcome-join").addEventListener("click",() => openRoomDialog("join"));
+    $("tab-create").addEventListener("click",() => setDialogMode("create"));
+    $("tab-join").addEventListener("click",() => setDialogMode("join"));
+    $("room-close").addEventListener("click",() => $("room-dialog").close());
+    $("room-cancel").addEventListener("click",() => $("room-dialog").close());
+    $("room-form").addEventListener("submit",async event => {
+      event.preventDefault();
+      $("room-error").textContent = "";
+      if (!user) { $("room-error").textContent = "Tunggu sampai koneksi siap."; return; }
+      if (dialogMode === "create") {
+        const title = $("room-name-input").value.trim();
+        $("room-dialog").close();
+        await createRoom(title);
+      } else {
+        const id = codeFromInput($("room-code-input").value);
+        $("room-dialog").close();
+        await joinRoom(id);
+      }
     });
+    $("profile-close").addEventListener("click",() => { if (profile) $("profile-dialog").close(); });
+    $("profile-cancel").addEventListener("click",() => { if (profile) $("profile-dialog").close(); });
+    $("profile-form").addEventListener("submit",async event => {
+      event.preventDefault();
+      const name = $("profile-name").value.trim().slice(0,32);
+      if (!name) { $("profile-error").textContent = "Nama tampilan harus diisi."; return; }
+      const selected = $("avatar-picks").querySelector(".selected") || $("avatar-picks").firstElementChild;
+      profile = {name,avatar:selected.dataset.avatar,color:selected.dataset.color};
+      localStorage.setItem(profileStoreKey,JSON.stringify(profile));
+      updateProfileUi();
+      $("profile-dialog").close();
+      if (currentRoom) {
+        await set(ref(db,roomPath(currentRoom.id,"members/" + user.uid)),memberPayload());
+        await set(ref(db,roomPath(currentRoom.id,"presence/" + user.uid)),{...profilePayload(),connected:true,lastSeen:serverTimestamp()}).catch(()=>{});
+      }
+      if (!currentRoom && user) {
+        const invite = new URL(location.href).searchParams.get("room");
+        if (invite) await joinRoom(invite);
+      }
+      toast("Profil disimpan di browser ini.");
+    });
+    $("edit-profile").addEventListener("click",openProfile);
+    $("leave-room").addEventListener("click",leaveRoom);
+    $("share-room").addEventListener("click",async() => {
+      if (!currentRoom) return;
+      const invite = new URL(location.href);
+      invite.search = "";
+      invite.hash = "";
+      invite.searchParams.set("room",currentRoom.id);
+      try {
+        await navigator.clipboard.writeText(invite.toString());
+        toast("Tautan undangan disalin.");
+      } catch { window.prompt("Salin tautan undangan ini:",invite.toString()); }
+    });
+    $("attach-image").addEventListener("click",() => $("image-input").click());
+    $("image-input").addEventListener("change",async event => {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      $("attachment-name").textContent = "Mengompres " + file.name + "…";
+      $("attachment").hidden = false;
+      try {
+        imageAttachment = await compressImage(file);
+        $("attachment-name").textContent = file.name + " · siap dikirim";
+      } catch (error) {
+        clearAttachment();
+        toast(error.message || "Gambar tidak dapat diproses.");
+      }
+    });
+    $("remove-attachment").addEventListener("click",clearAttachment);
+    $("send-message").addEventListener("click",sendMessage);
+    $("message-input").addEventListener("input",event => {
+      event.target.style.height = "auto";
+      event.target.style.height = Math.min(event.target.scrollHeight,150) + "px";
+    });
+    $("message-input").addEventListener("keydown",event => {
+      if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); sendMessage(); }
+    });
+    $("menu-toggle").addEventListener("click",() => $("sidebar").classList.toggle("open"));
+    $("content").addEventListener("click",event => {
+      if (window.innerWidth <= 760 && $("sidebar").classList.contains("open") && !event.target.closest(".sidebar")) $("sidebar").classList.remove("open");
+    });
+    renderRoomList();
+    startup();
   </script>
 </body>
 </html>
