@@ -5,9 +5,10 @@ Temu adalah web chat realtime untuk ruang privat berisi beberapa peserta. Halama
 ## Aktifkan chat
 
 1. Di Firebase Console untuk project `chat-simple-895db`, buka **Authentication → Sign-in method** dan aktifkan **Anonymous**.
-2. Buka **Realtime Database → Rules**, ganti rules yang ada dengan isi `database.rules.json`, lalu klik **Publish**.
-3. Di GitHub, buka **Settings → Pages** dan pilih **GitHub Actions** sebagai sumber publikasi.
-4. Setelah workflow **Deploy Pages** selesai, buka `https://neyz-teto.github.io/Chat-Simple/`.
+2. Buka **Authentication → Settings → Authorized domains** dan tambahkan `neyz-teto.github.io`.
+3. Buka **Realtime Database → Rules**, ganti rules yang ada dengan isi `database.rules.json`, lalu klik **Publish**.
+4. Di GitHub, buka **Settings → Pages** dan pilih **GitHub Actions** sebagai sumber publikasi.
+5. Setelah workflow **Deploy Pages** selesai, buka `https://neyz-teto.github.io/Chat-Simple/`.
 
 Rules mengunci database secara default. Hanya akun anonim yang telah menjadi anggota ruang dapat membaca data. ID ruang dibuat acak 192-bit; siapa pun yang mendapat tautannya dapat bergabung, jadi bagikan hanya ke peserta yang dimaksud.
 
