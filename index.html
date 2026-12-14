@@ -136,7 +136,7 @@
     let roomCache = safeRead(roomStoreKey, []);
     let activeUnsubs = [];
     let activePresenceRef = null;
-    const clientId = (() => { const saved = sessionStorage.getItem("temu.clientId"); if (saved) return saved; const id = randomRoomId(); sessionStorage.setItem("temu.clientId",id); return id; })();
+    const clientId = randomRoomId();
     let imageAttachment = null;
     let dialogMode = "create";
     let toastTimer = 0;
@@ -303,9 +303,10 @@
         const oldPresence = await get(ref(db,roomPath(previous.id,"presence"))).catch(()=>null);
         const sessions = oldPresence && oldPresence.exists() ? Object.values(oldPresence.val()) : [];
         const otherOwnSession = sessions.some(item => item.uid === user.uid && item.clientId !== clientId);
+        const hasOtherSession = sessions.some(item => item.clientId !== clientId);
         if (activePresenceRef) await remove(activePresenceRef).catch(()=>{});
         activePresenceRef = null;
-        if (previous.ownerUid !== user.uid && sessions.length <= 1) await remove(ref(db,roomPath(previous.id))).catch(()=>{});
+        if (previous.ownerUid !== user.uid && !hasOtherSession) await remove(ref(db,roomPath(previous.id))).catch(()=>{});
         else if (!otherOwnSession) await remove(ref(db,roomPath(previous.id,"members/" + user.uid))).catch(()=>{});
       } else clearSubscriptions();
       setError("");
@@ -432,7 +433,7 @@
       const id = currentRoom.id;
       const presenceSnap = await get(ref(db,roomPath(id,"presence"))).catch(()=>null);
       const sessions = presenceSnap && presenceSnap.exists() ? Object.values(presenceSnap.val()) : [];
-      const online = sessions.length || 1;
+      const hasOtherSession = sessions.some(item => item.clientId !== clientId);
       const otherOwnSession = sessions.some(item => item.uid === user.uid && item.clientId !== clientId);
       if (currentRoom.ownerUid === user.uid) {
         if (!window.confirm("Akhiri ruang untuk semua orang? Semua pesan dan gambar di ruang ini akan dihapus.")) return;
@@ -448,7 +449,7 @@
         return;
       }
       try {
-        if (online <= 1) {
+        if (!hasOtherSession) {
           await remove(ref(db,roomPath(id)));
           toast("Peserta terakhir keluar; ruang dan pesannya dihapus.");
         } else {
