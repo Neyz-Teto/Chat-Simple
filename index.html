@@ -297,11 +297,16 @@
         return;
       }
       if (currentRoom && currentRoom.id !== id) {
-        const previousId = currentRoom.id;
+        const previous = currentRoom;
         clearSubscriptions();
-        await clearOwnMessages(previousId);
+        await clearOwnMessages(previous.id);
+        const oldPresence = await get(ref(db,roomPath(previous.id,"presence"))).catch(()=>null);
+        const sessions = oldPresence && oldPresence.exists() ? Object.values(oldPresence.val()) : [];
+        const otherOwnSession = sessions.some(item => item.uid === user.uid && item.clientId !== clientId);
         if (activePresenceRef) await remove(activePresenceRef).catch(()=>{});
         activePresenceRef = null;
+        if (previous.ownerUid !== user.uid && sessions.length <= 1) await remove(ref(db,roomPath(previous.id))).catch(()=>{});
+        else if (!otherOwnSession) await remove(ref(db,roomPath(previous.id,"members/" + user.uid))).catch(()=>{});
       } else clearSubscriptions();
       setError("");
       $("room-heading").textContent = "Menghubungkan…";
@@ -346,13 +351,10 @@
           $("leave-room").textContent = meta.ownerUid === user.uid ? "Akhiri ruang" : "Keluar";
           $("leave-room").classList.toggle("close",meta.ownerUid === user.uid);
         },error => setError("Tidak dapat membaca ruang. Pastikan rules Realtime Database sudah diterapkan.")));
-        activeUnsubs.push(onValue(membersRef, snap => {
-          const count = snap.exists() ? Object.keys(snap.val()).length : 0;
-          $("members-pill").textContent = count + (count === 1 ? " orang" : " orang");
-        }));
         activeUnsubs.push(onValue(presenceRef, snap => {
           const values = snap.exists() ? Object.values(snap.val()) : [];
           const count = new Set(values.map(item => item.uid).filter(Boolean)).size;
+          $("members-pill").textContent = count + " online";
           $("connection-label").textContent = count + " online";
         }));
         const recent = query(messagesRef,orderByChild("createdAt"),limitToLast(100));
@@ -429,7 +431,9 @@
       if (!currentRoom) return;
       const id = currentRoom.id;
       const presenceSnap = await get(ref(db,roomPath(id,"presence"))).catch(()=>null);
-      const online = presenceSnap && presenceSnap.exists() ? Object.keys(presenceSnap.val()).length : 1;
+      const sessions = presenceSnap && presenceSnap.exists() ? Object.values(presenceSnap.val()) : [];
+      const online = sessions.length || 1;
+      const otherOwnSession = sessions.some(item => item.uid === user.uid && item.clientId !== clientId);
       if (currentRoom.ownerUid === user.uid) {
         if (!window.confirm("Akhiri ruang untuk semua orang? Semua pesan dan gambar di ruang ini akan dihapus.")) return;
         try { await remove(ref(db,roomPath(id))); }
@@ -450,7 +454,7 @@
         } else {
           await clearOwnMessages(id);
           await remove(ref(db,roomPath(id,"presence/" + clientId)));
-          await remove(ref(db,roomPath(id,"members/" + user.uid)));
+          if (!otherOwnSession) await remove(ref(db,roomPath(id,"members/" + user.uid)));
           activePresenceRef = null;
           toast("Kamu keluar; pesan dari sesi ini dihapus.");
         }
@@ -583,7 +587,9 @@
         $("connection-label").textContent = "belum tersambung";
         setError(error && error.code === "auth/operation-not-allowed"
           ? "Login anonim belum aktif. Aktifkan Authentication → Sign-in method → Anonymous pada Firebase project ini."
-          : "Firebase belum tersambung. Periksa konfigurasi dan koneksi internet.");
+          : error && error.code === "auth/unauthorized-domain"
+            ? "Domain GitHub Pages belum diizinkan. Tambahkan neyz-teto.github.io ke Authentication → Settings → Authorized domains."
+            : "Firebase belum tersambung. Periksa konfigurasi dan koneksi internet.");
         openProfile();
       }
     }
