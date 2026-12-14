@@ -106,12 +106,12 @@
   </dialog>
 
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-    import { getDatabase, ref, push, set, update, remove, get, onValue, onChildAdded, onChildRemoved, onDisconnect, query, orderByChild, limitToLast, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+    import { getDatabase, ref, push, set, update, remove, get, onValue, onChildAdded, onChildRemoved, onDisconnect, query, orderByChild, limitToLast, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
 
     const firebaseConfig = {
-      apiKey: "AIzaSyBmaemHdKbN7c1p83KurJMLkf_QxRqxQKw0",
+      apiKey: "AIzaSyBmaemHdKbN7c1p83KurJMLkf_QXrQXKw0",
       authDomain: "chat-simple-895db.firebaseapp.com",
       databaseURL: "https://chat-simple-895db-default-rtdb.asia-southeast1.firebasedatabase.app",
       projectId: "chat-simple-895db",
@@ -135,6 +135,8 @@
     let currentRoom = null;
     let roomCache = safeRead(roomStoreKey, []);
     let activeUnsubs = [];
+    let activePresenceRef = null;
+    const clientId = (() => { const saved = sessionStorage.getItem("temu.clientId"); if (saved) return saved; const id = randomRoomId(); sessionStorage.setItem("temu.clientId",id); return id; })();
     let imageAttachment = null;
     let dialogMode = "create";
     let toastTimer = 0;
@@ -273,13 +275,14 @@
       return { name:profile.name, avatar:profile.avatar, color:profile.color };
     }
     function activatePresence(id) {
-      const presenceRef = ref(db, roomPath(id,"presence/" + user.uid));
+      const presenceRef = ref(db, roomPath(id,"presence/" + clientId));
+      activePresenceRef = presenceRef;
       const connectedRef = ref(db,".info/connected");
       const stop = onValue(connectedRef, async snap => {
         if (snap.val() !== true) return;
         try {
           await onDisconnect(presenceRef).remove();
-          await set(presenceRef,{...profilePayload(), connected:true, lastSeen:serverTimestamp()});
+          await set(presenceRef,{uid:user.uid,clientId,name:profile.name,avatar:profile.avatar,color:profile.color,lastSeen:serverTimestamp()});
         } catch (error) {
           console.warn("presence", error);
         }
@@ -293,6 +296,7 @@
         toast("Kode ruang tidak valid.");
         return;
       }
+      if (currentRoom && currentRoom.id !== id && activePresenceRef) { await remove(activePresenceRef).catch(()=>{}); activePresenceRef = null; }
       clearSubscriptions();
       setError("");
       $("room-heading").textContent = "Menghubungkan…";
@@ -342,10 +346,11 @@
           $("members-pill").textContent = count + (count === 1 ? " orang" : " orang");
         }));
         activeUnsubs.push(onValue(presenceRef, snap => {
-          const count = snap.exists() ? Object.keys(snap.val()).length : 0;
+          const values = snap.exists() ? Object.values(snap.val()) : [];
+          const count = new Set(values.map(item => item.uid).filter(Boolean)).size;
           $("connection-label").textContent = count + " online";
         }));
-        const recent = query(messagesRef,orderByChild("createdAt"),limitToLast(120));
+        const recent = query(messagesRef,orderByChild("createdAt"),limitToLast(100));
         activeUnsubs.push(onChildAdded(recent,snap => renderMessage(snap.key,snap.val()),error => setError("Pesan tidak dapat dimuat. Periksa rules Firebase.")));
         activeUnsubs.push(onChildRemoved(messagesRef,snap => {
           const row = $("message-" + snap.key);
@@ -353,7 +358,7 @@
           if (!$("messages").children.length) $("no-messages").hidden = false;
         }));
         activatePresence(id);
-        $("menu-toggle").closest(".sidebar")?.classList.remove("open");
+        $("sidebar").classList.remove("open");
         const url = new URL(window.location.href);
         if (url.searchParams.has("room")) {
           url.searchParams.delete("room");
@@ -414,6 +419,7 @@
         catch { toast("Ruang gagal dihapus. Coba lagi saat online."); return; }
         forgetRoom(id);
         clearSubscriptions();
+        activePresenceRef = null;
         currentRoom = null;
         setRoomChrome(false);
         $("messages").replaceChildren();
@@ -425,9 +431,17 @@
           await remove(ref(db,roomPath(id)));
           toast("Peserta terakhir keluar; ruang dan pesannya dihapus.");
         } else {
-          await remove(ref(db,roomPath(id,"presence/" + user.uid)));
+          const messages = await get(ref(db,roomPath(id,"messages"))).catch(()=>null);
+          const deletions = [];
+          if (messages && messages.exists()) messages.forEach(child => {
+            const item = child.val();
+            if (item.uid === user.uid && item.clientId === clientId) deletions.push(remove(ref(db,roomPath(id,"messages/" + child.key))));
+          });
+          await Promise.all(deletions);
+          await remove(ref(db,roomPath(id,"presence/" + clientId)));
           await remove(ref(db,roomPath(id,"members/" + user.uid)));
-          toast("Kamu sudah keluar dari ruang.");
+          activePresenceRef = null;
+          toast("Kamu keluar; pesan dari sesi ini dihapus.");
         }
         forgetRoom(id);
         clearSubscriptions();
@@ -453,12 +467,12 @@
         const ctx = canvas.getContext("2d");
         ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
         blob = await new Promise(resolve => canvas.toBlob(resolve,"image/webp",quality));
-        if (!blob || blob.size <= 280*1024) break;
+        if (!blob || blob.size <= 220*1024) break;
         if (quality > .52) quality -= .1;
         else scale *= .82;
       }
       bitmap.close();
-      if (!blob || blob.size > 280*1024) throw new Error("Gambar terlalu besar setelah kompresi.");
+      if (!blob || blob.size > 220*1024) throw new Error("Gambar terlalu besar setelah kompresi.");
       const bytes = new Uint8Array(await blob.arrayBuffer());
       let binary = "";
       for (let i=0;i<bytes.length;i+=0x8000) binary += String.fromCharCode(...bytes.subarray(i,i+0x8000));
@@ -472,11 +486,12 @@
       try {
         const msgRef = push(ref(db,roomPath(currentRoom.id,"messages")));
         const payload = {
-          uid:user.uid,name:profile.name,avatar:profile.avatar,color:profile.color,
+          uid:user.uid,clientId,name:profile.name,avatar:profile.avatar,color:profile.color,
           kind:imageAttachment ? "image" : "text",createdAt:serverTimestamp()
         };
         if (imageAttachment) Object.assign(payload,imageAttachment);
         else payload.text = text.slice(0,1200);
+        await onDisconnect(msgRef).remove();
         await set(msgRef,payload);
         await update(ref(db,roomPath(currentRoom.id,"meta")),{activityAt:serverTimestamp()});
         $("message-input").value = "";
@@ -594,7 +609,7 @@
       $("profile-dialog").close();
       if (currentRoom) {
         await set(ref(db,roomPath(currentRoom.id,"members/" + user.uid)),memberPayload());
-        await set(ref(db,roomPath(currentRoom.id,"presence/" + user.uid)),{...profilePayload(),connected:true,lastSeen:serverTimestamp()}).catch(()=>{});
+        await set(ref(db,roomPath(currentRoom.id,"presence/" + clientId)),{uid:user.uid,clientId,name:profile.name,avatar:profile.avatar,color:profile.color,lastSeen:serverTimestamp()}).catch(()=>{});
       }
       if (!currentRoom && user) {
         const invite = new URL(location.href).searchParams.get("room");
