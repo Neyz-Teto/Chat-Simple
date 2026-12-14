@@ -1,22 +1,78 @@
-// Import the functions you need from the SDKs you need
-import { initializeApp } from "firebase/app";
-import { getAnalytics } from "firebase/analytics";
-// TODO: Add SDKs for Firebase products that you want to use
-// https://firebase.google.com/docs/web/setup#available-libraries
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simple Live Chat</title>
+  <style>
+    body { font-family: sans-serif; max-width: 500px; margin: 30px auto; padding: 0 15px; background: #f4f4f9; }
+    #chat-box { height: 350px; overflow-y: auto; border: 1px solid #ccc; background: #fff; padding: 10px; border-radius: 8px; margin-bottom: 10px; }
+    .msg { margin-bottom: 8px; padding: 8px 12px; border-radius: 6px; background: #e9ecef; word-wrap: break-word; }
+    .msg strong { color: #0056b3; }
+    .input-group { display: flex; gap: 8px; }
+    input { padding: 10px; border: 1px solid #ccc; border-radius: 6px; }
+    #nama { width: 30%; }
+    #pesan { width: 55%; }
+    button { width: 15%; background: #007bff; color: white; border: none; border-radius: 6px; cursor: pointer; }
+    button:hover { background: #0056b3; }
+  </style>
+</head>
+<body>
+  <h3>Chat Komputer A & B</h3>
+  <div id="chat-box"></div>
+  <div class="input-group">
+    <input type="text" id="nama" placeholder="Nama" value="Komputer A">
+    <input type="text" id="pesan" placeholder="Ketik pesan..." onkeypress="if(event.key==='Enter') kirimPesan()">
+    <button onclick="kirimPesan()">Kirim</button>
+  </div>
 
-// Your web app's Firebase configuration
-// For Firebase JS SDK v7.20.0 and later, measurementId is optional
-const firebaseConfig = {
-  apiKey: "AIzaSyBmaemHdKbN7c1p83KurJMLkf_QXrQXKw0",
-  authDomain: "chat-simple-895db.firebaseapp.com",
-  databaseURL: "https://chat-simple-895db-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "chat-simple-895db",
-  storageBucket: "chat-simple-895db.firebasestorage.app",
-  messagingSenderId: "939241039195",
-  appId: "1:939241039195:web:37d35817f625dd916de67e",
-  measurementId: "G-V9RD8V8E68"
-};
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getDatabase, ref, push, onChildAdded } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 
-// Initialize Firebase
-const app = initializeApp(firebaseConfig);
-const analytics = getAnalytics(app);
+    const firebaseConfig = {
+      apiKey: "AIzaSyBmaemHdKbN7c1p83KurJMLkf_QXrQXKw0",
+      authDomain: "chat-simple-895db.firebaseapp.com",
+      databaseURL: "https://chat-simple-895db-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "chat-simple-895db",
+      storageBucket: "chat-simple-895db.firebasestorage.app",
+      messagingSenderId: "939241039195",
+      appId: "1:939241039195:web:37d35817f625dd916de67e",
+      measurementId: "G-V9RD8V8E68"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const chatRef = ref(db, "pesan_chat");
+
+    window.kirimPesan = function() {
+      const nama = document.getElementById("nama").value.trim() || "Anonim";
+      const inputPesan = document.getElementById("pesan");
+      const teks = inputPesan.value.trim();
+
+      if (teks !== "") {
+        push(chatRef, { nama: nama, teks: teks });
+        inputPesan.value = "";
+      }
+    };
+
+    onChildAdded(chatRef, (snapshot) => {
+      const data = snapshot.val();
+      const chatBox = document.getElementById("chat-box");
+      const div = document.createElement("div");
+      div.className = "msg";
+
+      const strong = document.createElement("strong");
+      strong.textContent = data.nama + ": ";
+
+      const span = document.createElement("span");
+      span.textContent = data.teks;
+
+      div.appendChild(strong);
+      div.appendChild(span);
+      chatBox.appendChild(div);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    });
+  </script>
+</body>
+</html>
