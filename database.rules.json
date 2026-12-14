@@ -15,7 +15,7 @@
         "members": {
           "$uid": {
             ".read": "auth != null && root.child('rooms').child($roomId).child('members').child(auth.uid).exists()",
-            ".write": "auth != null && ((auth.uid === $uid && (newData.exists() || !newData.exists()) && root.child('rooms').child($roomId).child('meta').exists()) || (auth.uid === root.child('rooms').child($roomId).child('meta').child('ownerUid').val() && !newData.exists()))",
+            ".write": "auth != null && ((auth.uid === $uid && root.child('rooms').child($roomId).child('meta').exists()) || (auth.uid === root.child('rooms').child($roomId).child('meta').child('ownerUid').val() && !newData.exists()))",
             ".validate": "newData.hasChildren(['name','avatar','color','joinedAt']) && newData.numChildren() === 4 && newData.child('name').isString() && newData.child('name').val().length > 0 && newData.child('name').val().length <= 32 && newData.child('avatar').isString() && newData.child('avatar').val().length <= 12 && newData.child('color').val() in ['#b4f15a','#85d6ff','#ffc876','#e3a6ff','#ff9f9f','#8be0c1'] && newData.child('joinedAt').isNumber() && newData.child('joinedAt').val() <= now"
           }
         },
